@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Analytics - Health System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .analytics-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .reminder-card {
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+        }
+        
+        .reminder-info {
+            border-left-color: #17a2b8;
+        }
+        
+        .reminder-warning {
+            border-left-color: #ffc107;
+        }
+        
+        .reminder-danger {
+            border-left-color: #dc3545;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .metric-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+        }
+        
+        .btn-analytics {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+        
+        .btn-analytics:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-heartbeat me-2"></i>Health System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+                <a class="nav-link" href="/medical-form">
+                    <i class="fas fa-edit me-1"></i>Medical Form
+                </a>
+                <a class="nav-link active" href="/health-analytics">
+                    <i class="fas fa-chart-line me-1"></i>Analytics
+                </a>
+                <a class="nav-link" href="/health-card">
+                    <i class="fas fa-id-card me-1"></i>Health Card
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="analytics-card">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2><i class="fas fa-chart-line me-2"></i>Health Analytics Dashboard</h2>
+                    <p class="mb-0">Welcome back, <span th:text="${userName}">User</span>! Here's your health data insights.</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-light" onclick="refreshAnalytics()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading">
+            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+            <p>Loading your health analytics...</p>
+        </div>
+
+        <!-- Analytics Content -->
+        <div id="analyticsContent" style="display: none;">
+            <!-- User Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="metric-value" id="totalUpdates">0</div>
+                        <div class="metric-label">Total Updates</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="metric-value" id="lastUpdateDays">-</div>
+                        <div class="metric-label">Days Since Last Update</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="metric-value" id="firstCreated">-</div>
+                        <div class="metric-label">First Created</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <div class="metric-value" id="lastUpdatedField">-</div>
+                        <div class="metric-label">Last Updated Field</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reminders Section -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-bell me-2"></i>Health Reminders</h4>
+                        <div id="remindersContainer">
+                            <!-- Reminders will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row mb-4">
+                <!-- Monthly Updates Chart -->
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-calendar-alt me-2"></i>Monthly Update Frequency</h4>
+                        <canvas id="monthlyUpdatesChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Blood Group Distribution -->
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-tint me-2"></i>Blood Group Distribution</h4>
+                        <canvas id="bloodGroupChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- More Charts Row -->
+            <div class="row mb-4">
+                <!-- Allergy Distribution -->
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-allergies me-2"></i>Common Allergies</h4>
+                        <canvas id="allergyChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Chronic Conditions -->
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h4><i class="fas fa-stethoscope me-2"></i>Chronic Conditions</h4>
+                        <canvas id="chronicConditionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        const userId = /*[[${userId}]]*/ 1;
+        let charts = {};
+
+        // Load analytics data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAnalytics();
+        });
+
+        function loadAnalytics() {
+            showLoading(true);
+            
+            fetch(`/health-analytics/api/current-user`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayAnalytics(data.data);
+                    } else {
+                        showError('Failed to load analytics: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading analytics:', error);
+                    showError('Failed to load analytics data');
+                })
+                .finally(() => {
+                    showLoading(false);
+                });
+        }
+
+        function displayAnalytics(analyticsData) {
+            // Display user statistics
+            displayUserStats(analyticsData.userStats);
+            
+            // Display reminders
+            displayReminders(analyticsData.reminders);
+            
+            // Create charts
+            createMonthlyUpdatesChart(analyticsData.monthlyUpdates);
+            createBloodGroupChart(analyticsData.bloodGroupDistribution);
+            createAllergyChart(analyticsData.allergyDistribution);
+            createChronicConditionChart(analyticsData.chronicConditionDistribution);
+        }
+
+        function displayUserStats(userStats) {
+            document.getElementById('totalUpdates').textContent = userStats.totalUpdates || 0;
+            
+            if (userStats.lastUpdated) {
+                const lastUpdate = new Date(userStats.lastUpdated);
+                const now = new Date();
+                const daysDiff = Math.floor((now - lastUpdate) / (1000 * 60 * 60 * 24));
+                document.getElementById('lastUpdateDays').textContent = daysDiff;
+            } else {
+                document.getElementById('lastUpdateDays').textContent = 'N/A';
+            }
+            
+            if (userStats.firstCreated) {
+                const firstCreated = new Date(userStats.firstCreated);
+                document.getElementById('firstCreated').textContent = firstCreated.toLocaleDateString();
+            } else {
+                document.getElementById('firstCreated').textContent = 'N/A';
+            }
+            
+            document.getElementById('lastUpdatedField').textContent = userStats.lastUpdatedField || 'N/A';
+        }
+
+        function displayReminders(reminders) {
+            const container = document.getElementById('remindersContainer');
+            container.innerHTML = '';
+            
+            if (!reminders || reminders.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">Great! No reminders at this time.</div>';
+                return;
+            }
+            
+            reminders.forEach(reminder => {
+                const alertClass = `alert-${reminder.severity === 'danger' ? 'danger' : reminder.severity === 'warning' ? 'warning' : 'info'}`;
+                const iconClass = reminder.severity === 'danger' ? 'fa-exclamation-triangle' : 
+                                reminder.severity === 'warning' ? 'fa-exclamation-circle' : 'fa-info-circle';
+                
+                const reminderHtml = `
+                    <div class="alert ${alertClass} reminder-card">
+                        <i class="fas ${iconClass} me-2"></i>
+                        ${reminder.message}
+                    </div>
+                `;
+                container.innerHTML += reminderHtml;
+            });
+        }
+
+        function createMonthlyUpdatesChart(monthlyUpdates) {
+            const ctx = document.getElementById('monthlyUpdatesChart').getContext('2d');
+            
+            if (charts.monthlyUpdates) {
+                charts.monthlyUpdates.destroy();
+            }
+            
+            const labels = monthlyUpdates.map(item => item.month);
+            const data = monthlyUpdates.map(item => item.updateCount);
+            
+            charts.monthlyUpdates = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Updates',
+                        data: data,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createBloodGroupChart(bloodGroupData) {
+            const ctx = document.getElementById('bloodGroupChart').getContext('2d');
+            
+            if (charts.bloodGroup) {
+                charts.bloodGroup.destroy();
+            }
+            
+            const labels = Object.keys(bloodGroupData);
+            const data = Object.values(bloodGroupData);
+            const colors = generateColors(labels.length);
+            
+            charts.bloodGroup = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createAllergyChart(allergyData) {
+            const ctx = document.getElementById('allergyChart').getContext('2d');
+            
+            if (charts.allergy) {
+                charts.allergy.destroy();
+            }
+            
+            const labels = Object.keys(allergyData);
+            const data = Object.values(allergyData);
+            const colors = generateColors(labels.length);
+            
+            charts.allergy = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Count',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: colors.map(color => color.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createChronicConditionChart(conditionData) {
+            const ctx = document.getElementById('chronicConditionChart').getContext('2d');
+            
+            if (charts.chronicCondition) {
+                charts.chronicCondition.destroy();
+            }
+            
+            const labels = Object.keys(conditionData);
+            const data = Object.values(conditionData);
+            const colors = generateColors(labels.length);
+            
+            charts.chronicCondition = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Count',
+                        data: data,
+                        backgroundColor: colors,
+                        borderColor: colors.map(color => color.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateColors(count) {
+            const colors = [
+                '#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe',
+                '#00f2fe', '#43e97b', '#38f9d7', '#fa709a', '#fee140'
+            ];
+            
+            const result = [];
+            for (let i = 0; i < count; i++) {
+                result.push(colors[i % colors.length] + 'CC'); // Add transparency
+            }
+            return result;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingState').style.display = show ? 'block' : 'none';
+            document.getElementById('analyticsContent').style.display = show ? 'none' : 'block';
+        }
+
+        function showError(message) {
+            const container = document.getElementById('analyticsContent');
+            container.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    ${message}
+                </div>
+            `;
+            showLoading(false);
+        }
+
+        function refreshAnalytics() {
+            loadAnalytics();
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Card - Health System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .health-card-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .health-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .download-dropdown {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .download-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .download-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+            color: white;
+        }
+        .dropdown-menu {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 10px 0;
+        }
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        .dropdown-item i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        .card-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .card-subtitle {
+            font-size: 1.1rem;
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .card-body {
+            padding: 40px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .info-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+        .info-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        .qr-section {
+            text-align: center;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .qr-code img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .qr-text {
+            font-size: 1rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        .qr-url {
+            font-size: 0.9rem;
+            color: #667eea;
+            word-break: break-all;
+        }
+        .emergency-section {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        .emergency-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .emergency-title i {
+            margin-right: 10px;
+        }
+        .emergency-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .public-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .action-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: bold;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        .btn-outline-custom {
+            background: transparent;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-custom:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .emergency-info {
+                grid-template-columns: 1fr;
+            }
+            .card-title {
+                font-size: 2rem;
+            }
+            .card-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="health-card-container">
+            
+            <!-- Public Notice (only shown for public access) -->
+            <div th:if="${isPublic}" class="public-notice">
+                <i class="fas fa-info-circle me-2"></i>
+                This is a public health information page accessed via QR code scan.
+            </div>
+
+            <div class="health-card">
+                <!-- Card Header -->
+                <div class="card-header">
+                    <!-- Download Dropdown (only for logged-in users) -->
+                    <div th:unless="${isPublic}" class="download-dropdown dropdown">
+                        <button class="download-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Download Health Card">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/download-health-card" onclick="showDownloadMessage('PDF')">
+                                <i class="fas fa-file-pdf"></i>
+                                Download as PDF
+                            </a></li>
+                            <li><a class="dropdown-item" href="/download-health-card-png" onclick="showDownloadMessage('PNG')">
+                                <i class="fas fa-image"></i>
+                                Download as PNG
+                            </a></li>
+                        </ul>
+                    </div>
+                    
+                    <h1 class="card-title">
+                        <i class="fas fa-heartbeat me-3"></i>
+                        Emergency Health Card
+                    </h1>
+                    <p class="card-subtitle">Medical Information & Emergency Contact</p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body">
+                    <!-- Personal Information Grid -->
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Full Name</div>
+                            <div class="info-value" th:text="${medicalInfo.fullName}">John Doe</div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Blood Group</div>
+                            <div class="info-value" th:text="${medicalInfo.bloodGroup}">A+</div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Age</div>
+                            <div class="info-value" th:text="${medicalInfo.age + ' years'}">30 years</div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Gender</div>
+                            <div class="info-value" th:text="${medicalInfo.gender}">Male</div>
+                        </div>
+                    </div>
+
+                    <!-- Allergies Section (if exists) -->
+                    <div th:if="${medicalInfo.knownAllergies != null and medicalInfo.knownAllergies != ''}" class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Known Allergies
+                        </div>
+                        <div class="info-value" th:text="${medicalInfo.knownAllergies}">None</div>
+                    </div>
+
+                    <!-- Chronic Conditions Section (if exists) -->
+                    <div th:if="${medicalInfo.chronicConditions != null and medicalInfo.chronicConditions != ''}" class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-stethoscope me-2"></i>
+                            Chronic Conditions
+                        </div>
+                        <div class="info-value" th:text="${medicalInfo.chronicConditions}">None</div>
+                    </div>
+
+                    <!-- Current Medications Section (if exists) -->
+                    <div th:if="${medicalInfo.medications != null and medicalInfo.medications != ''}" class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-pills me-2"></i>
+                            Current Medications
+                        </div>
+                        <div class="info-value" th:text="${medicalInfo.medications}">None</div>
+                    </div>
+
+                    <!-- Emergency Contact Section -->
+                    <div class="emergency-section">
+                        <div class="emergency-title">
+                            <i class="fas fa-phone-alt"></i>
+                            Emergency Contact
+                        </div>
+                        <div class="emergency-info">
+                            <div>
+                                <div class="info-label">Contact Name</div>
+                                <div class="info-value" th:text="${medicalInfo.emergencyContactName}">Jane Doe</div>
+                            </div>
+                            <div>
+                                <div class="info-label">Phone Number</div>
+                                <div class="info-value" th:text="${medicalInfo.emergencyContactNumber}">+1234567890</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Section -->
+                    <div class="qr-section">
+                        <div class="qr-code">
+                            <img th:src="@{'/qr-code/' + ${user.id}}" alt="QR Code" 
+                                 th:onerror="this.style.display='none'">
+                        </div>
+                        <div class="qr-text">Scan this QR code to access digital health record</div>
+                        <div class="qr-url" th:text="${qrInfo.qrUrl}">http://localhost:8080/user/health/1</div>
+                    </div>
+
+                    <!-- Action Buttons (only for logged-in users) -->
+                    <div th:unless="${isPublic}" class="action-buttons">
+                        <a href="/dashboard" class="btn btn-outline-custom">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Dashboard
+                        </a>
+                        <a href="/medical-form" class="btn btn-custom">
+                            <i class="fas fa-edit me-2"></i>
+                            Update Information
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="footer">
+                    <p class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Generated on <span th:text="${#temporals.format(medicalInfo.updatedAt, 'dd MMM yyyy HH:mm')}">31 Jul 2025</span>
+                        | Health System - Emergency Medical Information
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Success Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="downloadToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                <strong class="me-auto">Download Started</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                Your health card is being downloaded as <span id="downloadFormat"></span>.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Show download message
+        function showDownloadMessage(format) {
+            document.getElementById('downloadFormat').textContent = format;
+            const toast = new bootstrap.Toast(document.getElementById('downloadToast'));
+            toast.show();
+        }
+
+        // Add loading state to download buttons
+        document.querySelectorAll('.dropdown-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                const icon = this.querySelector('i');
+                const originalIcon = icon.className;
+                icon.className = 'fas fa-spinner fa-spin';
+                this.style.pointerEvents = 'none';
+                
+                // Reset after 3 seconds in case of error
+                setTimeout(() => {
+                    icon.className = originalIcon;
+                    this.style.pointerEvents = 'auto';
+                }, 3000);
+            });
+        });
+
+        // Add keyboard shortcut for download (Ctrl+D)
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                const dropdown = document.querySelector('.download-dropdown .dropdown-toggle');
+                if (dropdown) {
+                    dropdown.click();
+                }
+            }
+        });
+
+        // Auto-hide download toast after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const toast = document.getElementById('downloadToast');
+            if (toast) {
+                toast.addEventListener('shown.bs.toast', function() {
+                    setTimeout(() => {
+                        const bsToast = bootstrap.Toast.getInstance(toast);
+                        if (bsToast) {
+                            bsToast.hide();
+                        }
+                    }, 5000);
+                });
+            }
+        });
+    </script>
+</body>
+</html> 
