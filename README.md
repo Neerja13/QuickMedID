@@ -4,15 +4,15 @@ A secure authentication system built with Java Spring Boot, featuring user regis
 
 ## Features
 
-- ✅ **Secure User Registration** - Register new users with name, email, and password
-- ✅ **Secure User Login** - Authenticate users with email and password
-- ✅ **Password Encryption** - BCrypt password hashing for security
-- ✅ **MySQL Database** - Persistent data storage
-- ✅ **REST API** - Clean REST endpoints for authentication
-- ✅ **Modern UI** - Beautiful, responsive frontend with HTML/CSS/JavaScript
-- ✅ **Form Validation** - Client-side and server-side validation
-- ✅ **CORS Support** - Cross-origin resource sharing enabled
-- ✅ **Error Handling** - Comprehensive error handling and user feedback
+-  **Secure User Registration** - Register new users with name, email, and password
+-  **Secure User Login** - Authenticate users with email and password
+-  **Password Encryption** - BCrypt password hashing for security
+-  **MySQL Database** - Persistent data storage
+-  **REST API** - Clean REST endpoints for authentication
+-  **Modern UI** - Beautiful, responsive frontend with HTML/CSS/JavaScript
+-  **Form Validation** - Client-side and server-side validation
+-  **CORS Support** - Cross-origin resource sharing enabled
+-  **Error Handling** - Comprehensive error handling and user feedback
 
 ## Technology Stack
 
@@ -237,27 +237,3 @@ auth-system/
 4. **Maven Build Issues**
    - Clean and rebuild: `mvn clean install`
    - Check Maven version: `mvn -version`
-
-### Logs
-
-Check the application logs for detailed error information:
-```bash
-# View logs in real-time
-tail -f logs/application.log
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License.
-
-## Support
-
-For support and questions, please open an issue in the repository. 
